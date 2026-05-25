@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoDoc.AI - Developer Technical Documentation Agent</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Google Fonts: Inter and Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">
+          <i data-lucide="terminal"></i>
+        </div>
+        <span class="logo-text">AutoDoc<span class="accent">.AI</span></span>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard-tab">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="live-tab">
+          <i data-lucide="edit-3"></i>
+          <span>Live Editor</span>
+        </button>
+        <button class="nav-item" data-tab="diff-tab">
+          <i data-lucide="git-pull-request"></i>
+          <span>Diff-Aware Re-Docs</span>
+        </button>
+        <button class="nav-item" data-tab="stale-tab">
+          <i data-lucide="alert-triangle"></i>
+          <span>Stale Doc Finder</span>
+        </button>
+        <button class="nav-item" data-tab="settings-tab">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="demo-badge-container">
+          <span class="badge" id="mode-badge">DEMO MODE</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="main-header">
+        <div class="header-left">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle" class="subtitle">System overview and documentation coverage health</p>
+        </div>
+        <div class="header-right">
+          <div class="api-status" id="api-status-indicator">
+            <span class="status-dot warning"></span>
+            <span class="status-text">Using Pre-canned AI Mock</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- TAB Content Panels -->
+      <div class="tab-content">
+        
+        <!-- DASHBOARD TAB -->
+        <section id="dashboard-tab" class="tab-panel active">
+          <!-- Repo Scan Section -->
+          <div class="card scan-card">
+            <h2>Scan Codebase Repository</h2>
+            <p class="card-desc">Enter the path of your local codebase directory to scan files, analyze documentation coverage, and locate stale comments.</p>
+            <div class="input-group">
+              <input type="text" id="repo-path-input" placeholder="e.g., ./mock_repo or C:\projects\my-app" class="text-input">
+              <button class="btn btn-primary" id="btn-scan">
+                <i data-lucide="search"></i> Scan Directory
+              </button>
+            </div>
+            <div class="quick-links">
+              <span>Quick Try:</span>
+              <button class="btn btn-text" onclick="loadMockRepo('./mock_repo')">./mock_repo (Includes samples)</button>
+            </div>
+          </div>
+
+          <!-- Stats Dashboard -->
+          <div class="dashboard-grid" id="stats-dashboard" style="display: none;">
+            <div class="card stats-card health-score-card">
+              <div class="circle-progress-container">
+                <svg viewBox="0 0 36 36" class="circular-chart">
+                  <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path class="circle" id="health-chart-circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <text x="18" y="20.35" class="percentage" id="health-score-val">0%</text>
+                </svg>
+              </div>
+              <div class="stats-info">
+                <h3>Codebase Health</h3>
+                <p>Percentage of functions/methods with correct and matching documentation.</p>
+              </div>
+            </div>
+
+            <div class="stats-counters">
+              <div class="card stat-counter-card">
+                <div class="counter-val" id="count-files">0</div>
+                <div class="counter-label">Files Scanned</div>
+              </div>
+              <div class="card stat-counter-card">
+                <div class="counter-val text-success" id="count-docs">0</div>
+                <div class="counter-label">Up to Date</div>
+              </div>
+              <div class="card stat-counter-card">
+                <div class="counter-val text-warning" id="count-stale">0</div>
+                <div class="counter-label">Stale/Mismatch</div>
+              </div>
+              <div class="card stat-counter-card">
+                <div class="counter-val text-danger" id="count-undoc">0</div>
+                <div class="counter-label">Undocumented</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scanned Files List -->
+          <div class="card files-list-card" id="files-list-section" style="display: none;">
+            <div class="card-header">
+              <h2>Codebase Analysis</h2>
+              <span class="badge" id="scanned-path-badge">/path</span>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>File Name</th>
+                    <th>Functions</th>
+                    <th>Status Profile</th>
+                    <th>Documentation Coverage</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="files-table-body">
+                  <!-- JS/Py rows dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- LIVE EDITOR TAB -->
+        <section id="live-tab" class="tab-panel">
+          <div class="editor-grid">
+            <!-- Left: Source Code Paste -->
+            <div class="card editor-card">
+              <div class="card-header-actions">
+                <h2>Source Code</h2>
+                <div class="select-group">
+                  <select id="editor-lang" class="dropdown">
+                    <option value="python">Python</option>
+                    <option value="javascript">JavaScript / TypeScript</option>
+                  </select>
+                </div>
+              </div>
+              <div class="code-area-container">
+                <textarea id="live-code-input" class="code-editor" placeholder="// Paste your code here..."></textarea>
+                <div class="editor-demo-loader">
+                  <span>Quick samples:</span>
+                  <button class="btn btn-text" onclick="loadLiveSample('python')">Load Python Sample</button> |
+                  <button class="btn btn-text" onclick="loadLiveSample('js')">Load JavaScript Sample</button>
+                </div>
+              </div>
+              <div class="editor-controls">
+                <div class="radio-toggle">
+                  <input type="radio" id="mode-dev" name="doc-mode" value="dev" checked>
+                  <label for="mode-dev">Developer API Docs</label>
+                  
+                  <input type="radio" id="mode-plain" name="doc-mode" value="plain">
+                  <label for="mode-plain">Plain-English Explainer</label>
+                </div>
+                <button class="btn btn-accent" id="btn-generate-live">
+                  <i data-lucide="zap"></i> Generate Docs
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Preview Generated Documentation -->
+            <div class="card preview-card">
+              <div class="card-header-actions">
+                <h2>Generated Output</h2>
+                <div class="export-actions">
+                  <button class="btn btn-secondary" onclick="exportDocs('markdown')">
+                    <i data-lucide="download"></i> Export MD
+                  </button>
+                  <button class="btn btn-secondary" onclick="exportDocs('html')">
+                    <i data-lucide="file-text"></i> Export HTML
+                  </button>
+                </div>
+              </div>
+              <div class="markdown-preview" id="live-output-preview">
+                <div class="empty-state">
+                  <i data-lucide="file-text" class="empty-icon"></i>
+                  <p>Generated docs will be displayed here in beautifully formatted Markdown.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DIFF-AWARE RE-DOCS TAB -->
+        <section id="diff-tab" class="tab-panel">
+          <div class="diff-grid">
+            <div class="card diff-inputs-card">
+              <h2>Git Changes / Pull Request Diff</h2>
+              <p class="card-desc">Paste a unified diff to analyze modified files and functions. AutoDoc.AI will rewrite <strong>only</strong> the sections impacted by these updates.</p>
+              
+              <div class="textarea-labeled">
+                <label>Git Diff Content</label>
+                <textarea id="diff-input" class="code-editor small-height" placeholder="diff --git a/auth.py b/auth.py..."></textarea>
+                <div class="editor-demo-loader">
+                  <button class="btn btn-text" onclick="loadMockDiff()">Load Sample Git Diff (auth.py parameter update)</button>
+                </div>
+              </div>
+
+              <div class="textarea-labeled">
+                <label>Current Documentation (Optional)</label>
+                <textarea id="diff-current-docs" class="code-editor small-height" placeholder="# Existing documentation for this module..."></textarea>
+              </div>
+
+              <button class="btn btn-accent" id="btn-generate-diff">
+                <i data-lucide="git-merge"></i> Update Documentation
+              </button>
+            </div>
+
+            <div class="card diff-preview-card">
+              <div class="card-header-actions">
+                <h2>Diff-Aware Documentation Result</h2>
+                <div class="export-actions">
+                  <button class="btn btn-secondary" onclick="exportDiffDocs()">
+                    <i data-lucide="download"></i> Export Update
+                  </button>
+                </div>
+              </div>
+              <div class="markdown-preview" id="diff-output-preview">
+                <div class="empty-state">
+                  <i data-lucide="git-pull-request" class="empty-icon"></i>
+                  <p>Analyze Git changes to generate differential documentation updates.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STALE DOC FINDER TAB -->
+        <section id="stale-tab" class="tab-panel">
+          <div class="card scan-alert-card" id="stale-scan-banner">
+            <i data-lucide="info"></i>
+            <p>Please scan a codebase directory first in the <strong>Dashboard</strong> tab, or run the Stale Finder on the mock workspace.</p>
+          </div>
+
+          <div class="stale-dashboard-view" id="stale-dashboard" style="display: none;">
+            <div class="card stale-list-card">
+              <h2>Out-of-sync Documentation Alerts</h2>
+              <p class="card-desc">The following functions have parameter mismatches or missing inline document comments. Click on an alert to inspect and autofix them.</p>
+              
+              <div class="stale-alerts-container" id="stale-alerts-list">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Inspect Panel -->
+            <div class="card inspect-card" id="inspect-stale-panel" style="display: none;">
+              <div class="card-header-actions">
+                <h2>Inspect & Autofix</h2>
+                <span class="pill pill-warning">Mismatch Flagged</span>
+              </div>
+              <div class="inspect-detail">
+                <h3 id="inspect-func-name">hash_password</h3>
+                <p class="inspect-loc">File: <span id="inspect-func-file">auth.py</span>, Line <span id="inspect-func-line">12</span></p>
+                
+                <div class="reason-banner">
+                  <i data-lucide="alert-circle"></i>
+                  <span id="inspect-func-reason">Parameters do not match JSDoc definition.</span>
+                </div>
+
+                <div class="code-comparison">
+                  <div class="code-comp-column">
+                    <h4>Current Implementation & Comments</h4>
+                    <pre><code class="language-code" id="inspect-code-block">def hash_password(self, password, rounds):
+    """
+    Hashes a password.
+    @param password: plaintext
+    """</code></pre>
+                  </div>
+                </div>
+
+                <div class="inspect-actions">
+                  <button class="btn btn-accent btn-large" id="btn-autofix">
+                    <i data-lucide="sparkles"></i> AI Autofix Inline Doc
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS TAB -->
+        <section id="settings-tab" class="tab-panel">
+          <div class="settings-grid">
+            <div class="card settings-card">
+              <h2>API Configurations</h2>
+              <p class="card-desc">Configure your Google Gemini API details to generate live custom technical documentation.</p>
+              
+              <div class="form-group">
+                <label for="settings-api-key">Google Gemini API Key</label>
+                <div class="password-input-group">
+                  <input type="password" id="settings-api-key" placeholder="AIzaSy..." class="text-input">
+                  <button class="btn btn-secondary" onclick="togglePasswordVisibility('settings-api-key')">
+                    <i data-lucide="eye" id="settings-api-key-eye"></i>
+                  </button>
+                </div>
+                <p class="input-hint">Your API key is saved locally in your browser's memory and is never shared elsewhere.</p>
+              </div>
+
+              <div class="form-group">
+                <label for="settings-model">Target AI Model</label>
+                <select id="settings-model" class="dropdown" disabled>
+                  <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recommended - Ultra-Fast)</option>
+                  <option value="gemini-2.5-pro">Gemini 2.5 Pro (Deep Code Analysis)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Running Mode</label>
+                <div class="mode-toggle-block">
+                  <div class="toggle-status">
+                    <strong id="mode-status-title">Mock Mode (Active)</strong>
+                    <p id="mode-status-desc">Using pre-defined mock documents for standard modules to enable instant, zero-key evaluation.</p>
+                  </div>
+                  <button class="btn btn-secondary" id="btn-toggle-mock">Switch to Live Mode</button>
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <button class="btn btn-primary" id="btn-save-settings">
+                  <i data-lucide="check"></i> Save Configurations
+                </button>
+              </div>
+            </div>
+
+            <div class="card documentation-card">
+              <h2>How to Use AutoDoc.AI</h2>
+              <div class="docs-steps">
+                <div class="step-item">
+                  <div class="step-num">1</div>
+                  <div class="step-body">
+                    <h4>Direct Paste</h4>
+                    <p>Go to the <strong>Live Editor</strong> tab, paste any module (JS/TS/Python) and get a structured README or Plain-English documentation breakdown instantly.</p>
+                  </div>
+                </div>
+                <div class="step-item">
+                  <div class="step-num">2</div>
+                  <div class="step-body">
+                    <h4>Scan Local Folders</h4>
+                    <p>Specify a repository folder on the <strong>Dashboard</strong>. AutoDoc.AI scans every file, checks all JSDoc and Sphinx blocks, compiles a codebase health score, and flags outdated comments.</p>
+                  </div>
+                </div>
+                <div class="step-item">
+                  <div class="step-num">3</div>
+                  <div class="step-body">
+                    <h4>Fix Stale Logic</h4>
+                    <p>Open the <strong>Stale Doc Finder</strong> after scanning. Use the **AI Autofix** button to automatically sync mismatched doc parameters in your local files.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast">
+    <i data-lucide="info" id="toast-icon"></i>
+    <span id="toast-message">Message here...</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
