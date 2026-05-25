@@ -1,8 +1,8 @@
-# AutoDoc.AI — Technical Documentation Generator for Developers
+# AutoDoc.AI - Technical Documentation Generator for Developers
 
 AutoDoc.AI is a powerful, developer-centric agentic assistant that automatically parses codebases, reviews inline documentation (JSDocs and Python docstrings), detects stale parameters, and generates multi-audience documentation. 
 
-## 🌟 Key Features
+##  Key Features
 
 1. **Codebase Scan & Health Indexing**: Scan directories to compute a documentation health score based on fully documented, stale, and undocumented methods.
 2. **Stale Doc Finder**: Inspects documentation signatures against actual code definitions. Flags parameter mismatches, renaming, additions, or omissions.
@@ -14,7 +14,7 @@ AutoDoc.AI is a powerful, developer-centric agentic assistant that automatically
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## Tech Stack & Architecture
 
 - **Backend**: Node.js & Express
 - **Frontend**: Single-Page App built with HTML5, ES Modules (Vanilla JS), and modern glassmorphic/dark-mode CSS layout.
@@ -22,7 +22,7 @@ AutoDoc.AI is a powerful, developer-centric agentic assistant that automatically
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Installation
 
